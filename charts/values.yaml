@@ -152,7 +152,7 @@ extraCACerts: ""
 
 # Audit log export to an OpenTelemetry (OTLP/HTTP) receiver, for a SIEM (rustdesk-api
 # docs/audit-export.md). Every kind of audit record goes out. An administrator starts it in the
-# console (Server settings → Export); the destination is set here only.
+# console (Audit settings → Audit export); the destination is set here only.
 auditExport:
   # Base URL; records go to <endpoint>/v1/logs. Empty: the export is off and devices send no
   # clipboard content.

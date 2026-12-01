@@ -409,7 +409,7 @@ auditExport:
 Create the header Secret without putting the token on a command line, for example
 `kubectl create secret generic -n <namespace> otel-export-headers --from-file=Authorization=./authorization.txt`
 (the file holds `Bearer <token>`; delete it afterwards). Then start the export in the console
-(Server settings → Export). Every kind of audit record goes out; the Collector can filter. If the
+(Audit settings → Audit export). Every kind of audit record goes out; the Collector can filter. If the
 receiver limits the request size, set **SIEM payload limit** in the console to that size or lower
 (default 1024 KiB). The record format is in `docs/audit-export.md` of the rustdesk-api
 repository. The chart sets `POD_NAME` so each record names its api-server pod.
