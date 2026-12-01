@@ -180,3 +180,19 @@ tests:
     asserts:
       - failedTemplate:
           errorPattern: "apiserver.env.ADMISSION_WEBHOOK_URL: set deviceAdmission.webhook instead"
+
+  - it: rejects AUDIT_EXPORT_ENDPOINT set through the api-server env
+    set:
+      oidcMock.authorizeUrl: https://oidc.example.com
+      apiserver.env.AUDIT_EXPORT_ENDPOINT: https://otel-collector.example.com:4318
+    asserts:
+      - failedTemplate:
+          errorPattern: "apiserver.env.AUDIT_EXPORT_ENDPOINT: set auditExport instead"
+
+  - it: refuses export Secrets without an endpoint
+    set:
+      oidcMock.authorizeUrl: https://oidc.example.com
+      auditExport.headersSecret: otel-headers
+    asserts:
+      - failedTemplate:
+          errorPattern: "auditExport.headersSecret and auditExport.caSecret need auditExport.endpoint"

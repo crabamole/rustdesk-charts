@@ -150,6 +150,18 @@ serviceAccount:
 #     -----END CERTIFICATE-----
 extraCACerts: ""
 
+# Audit log export to an OpenTelemetry (OTLP/HTTP) receiver, for a SIEM (rustdesk-api
+# docs/audit-export.md). An administrator chooses the kinds and starts it in the console
+# (Audit log → Export); the destination is set here only.
+auditExport:
+  # Base URL; records go to <endpoint>/v1/logs. Empty: the export is off and devices send no
+  # clipboard content.
+  endpoint: ""
+  # Secret whose keys become HTTP headers, for example Authorization.
+  headersSecret: ""
+  # Secret with ca.crt (CA bundle), and tls.crt with tls.key for a client certificate (mTLS).
+  caSecret: ""
+
 oidcMock:
   enabled: true
   # Browser-reachable base URL of the OIDC mock (used as authorization_url).

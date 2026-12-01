@@ -210,6 +210,12 @@ Settings the web client and hbbs cannot work without.
 {{- range $k := list "ADMISSION_WEBHOOK_URL" "ADMISSION_WEBHOOK_KEY" -}}
 {{- if hasKey $.Values.apiserver.env $k -}}{{- fail (printf "apiserver.env.%s: set deviceAdmission.webhook instead" $k) -}}{{- end -}}
 {{- end -}}
+{{- range $k := list "AUDIT_EXPORT_ENDPOINT" "AUDIT_EXPORT_HEADERS_DIR" "AUDIT_EXPORT_TLS_DIR" "POD_NAME" -}}
+{{- if hasKey $.Values.apiserver.env $k -}}{{- fail (printf "apiserver.env.%s: set auditExport instead" $k) -}}{{- end -}}
+{{- end -}}
+{{- if and (not .Values.auditExport.endpoint) (or .Values.auditExport.headersSecret .Values.auditExport.caSecret) -}}
+{{- fail "auditExport.headersSecret and auditExport.caSecret need auditExport.endpoint" -}}
+{{- end -}}
 {{- with .Values.deviceAdmission.webhook.url -}}
 {{- if not $.Values.deviceAdmission.enabled -}}{{- fail "deviceAdmission.webhook needs deviceAdmission.enabled: true" -}}{{- end -}}
 {{- if not $.Values.deviceAdmission.webhook.keySecret -}}{{- fail "deviceAdmission.webhook.keySecret is required when deviceAdmission.webhook.url is set" -}}{{- end -}}

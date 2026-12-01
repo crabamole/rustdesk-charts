@@ -360,3 +360,80 @@ tests:
           any: true
           content:
             name: ADMISSION_WEBHOOK_URL
+
+  - it: sets POD_NAME from the Downward API
+    template: templates/apiserver-deployment.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: POD_NAME
+            valueFrom:
+              fieldRef:
+                fieldPath: metadata.name
+
+  - it: passes no export env without an endpoint
+    template: templates/apiserver-deployment.yaml
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          any: true
+          content:
+            name: AUDIT_EXPORT_ENDPOINT
+
+  - it: passes the export endpoint and mounts its Secrets
+    template: templates/apiserver-deployment.yaml
+    set:
+      auditExport.endpoint: https://otel-collector.example.com:4318
+      auditExport.headersSecret: otel-headers
+      auditExport.caSecret: otel-tls
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: AUDIT_EXPORT_ENDPOINT
+            value: https://otel-collector.example.com:4318
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: AUDIT_EXPORT_HEADERS_DIR
+            value: /etc/rustdesk-api/audit-export/headers
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: AUDIT_EXPORT_TLS_DIR
+            value: /etc/rustdesk-api/audit-export/tls
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: audit-export-headers
+            mountPath: /etc/rustdesk-api/audit-export/headers
+            readOnly: true
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: audit-export-headers
+            secret:
+              secretName: otel-headers
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: audit-export-tls
+            secret:
+              secretName: otel-tls
+
+  - it: mounts no export Secret it was not given
+    template: templates/apiserver-deployment.yaml
+    set:
+      auditExport.endpoint: https://otel-collector.example.com:4318
+    asserts:
+      - notContains:
+          path: spec.template.spec.volumes
+          any: true
+          content:
+            name: audit-export-headers
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          any: true
+          content:
+            name: AUDIT_EXPORT_TLS_DIR

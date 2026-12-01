@@ -77,6 +77,22 @@ spec:
                   name: {{ $.Values.deviceAdmission.webhook.keySecret }}
                   key: id_ed25519
             {{- end }}
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            {{- with .Values.auditExport.endpoint }}
+            - name: AUDIT_EXPORT_ENDPOINT
+              value: {{ . | quote }}
+            {{- if $.Values.auditExport.headersSecret }}
+            - name: AUDIT_EXPORT_HEADERS_DIR
+              value: /etc/rustdesk-api/audit-export/headers
+            {{- end }}
+            {{- if $.Values.auditExport.caSecret }}
+            - name: AUDIT_EXPORT_TLS_DIR
+              value: /etc/rustdesk-api/audit-export/tls
+            {{- end }}
+            {{- end }}
             - name: PUBLIC_URL
               value: {{ include "rustdesk.publicUrl" . | quote }}
             {{- range $key, $value := .Values.apiserver.env }}
@@ -137,6 +153,16 @@ spec:
               mountPath: /etc/ssl/certs/extra
               readOnly: true
             {{- end }}
+            {{- if and .Values.auditExport.endpoint .Values.auditExport.headersSecret }}
+            - name: audit-export-headers
+              mountPath: /etc/rustdesk-api/audit-export/headers
+              readOnly: true
+            {{- end }}
+            {{- if and .Values.auditExport.endpoint .Values.auditExport.caSecret }}
+            - name: audit-export-tls
+              mountPath: /etc/rustdesk-api/audit-export/tls
+              readOnly: true
+            {{- end }}
       volumes:
         - name: data
           emptyDir: {}
@@ -149,4 +175,14 @@ spec:
         - name: extra-ca-certs
           configMap:
             name: {{ include "rustdesk.fullname" . }}-extra-ca-certs
+        {{- end }}
+        {{- if and .Values.auditExport.endpoint .Values.auditExport.headersSecret }}
+        - name: audit-export-headers
+          secret:
+            secretName: {{ .Values.auditExport.headersSecret }}
+        {{- end }}
+        {{- if and .Values.auditExport.endpoint .Values.auditExport.caSecret }}
+        - name: audit-export-tls
+          secret:
+            secretName: {{ .Values.auditExport.caSecret }}
         {{- end }}

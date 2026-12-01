@@ -394,6 +394,24 @@ checks the signature with the public key.
 The chart refuses a URL without a key Secret. On install it also checks that the Secret holds a
 valid key pair. For the request format, see `docs/admission-webhook.md` in the rustdesk-api repository.
 
+## Audit export
+
+The api-server can send every audit record to a SIEM through OpenTelemetry (OTLP/HTTP). Point it
+at an OpenTelemetry Collector or another OTLP receiver:
+
+```yaml
+auditExport:
+  endpoint: https://otel-collector.example.com:4318   # records go to <endpoint>/v1/logs
+  headersSecret: otel-export-headers                   # optional: each key is an HTTP header
+  caSecret: otel-export-tls                            # optional: ca.crt, tls.crt + tls.key
+```
+
+Create the header Secret without putting the token on a command line, for example
+`kubectl create secret generic -n <namespace> otel-export-headers --from-file=Authorization=./authorization.txt`
+(the file holds `Bearer <token>`; delete it afterwards). Then start the export in the console
+(Audit log → Export). The record format is in `docs/audit-export.md` of the rustdesk-api
+repository. The chart sets `POD_NAME` so each record names its api-server pod.
+
 ## Database
 
 hbbs and the api-server run as separate pods sharing one PostgreSQL database. The
