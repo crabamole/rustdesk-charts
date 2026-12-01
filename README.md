@@ -349,14 +349,14 @@ always fail. Use "Continue with ..." instead.
 
 ## Device policy
 
-Admins set the permission settings of every device on the webconsole's **Policy** page
-(keyboard, clipboard, file transfer, file copy and paste, audio, camera, terminal, TCP tunneling, remote
+Admins set the permission settings of every device on the webconsole's **Device policy** page
+(keyboard, clipboard, file transfer, audio, camera, terminal, TCP tunneling, remote
 restart, recording, blocking input, privacy mode, remote printer, remote configuration
 changes, permission type). Devices that use this server's API pick up a change on their
 next heartbeat, within about 15 seconds.
 
-- **Not managed** leaves the device's own setting; **Device default** resets it to the
-  client's built-in default.
+- **Not managed** leaves the device's own setting; any other choice sets that value on every
+  device. Settings fixed by the device build (`override-settings`) take precedence over the policy.
 - As in RustDesk Pro, a user can change a setting locally after it arrives. Saving the
   policy again, **Re-push to all devices**, or
   `kubectl exec -n rustdesk deploy/rustdesk-apiserver -- /app/rustdesk-api policy repush`,
@@ -409,7 +409,9 @@ auditExport:
 Create the header Secret without putting the token on a command line, for example
 `kubectl create secret generic -n <namespace> otel-export-headers --from-file=Authorization=./authorization.txt`
 (the file holds `Bearer <token>`; delete it afterwards). Then start the export in the console
-(Audit log → Export). The record format is in `docs/audit-export.md` of the rustdesk-api
+(Server settings → Export). Every kind of audit record goes out; the Collector can filter. If the
+receiver limits the request size, set **SIEM payload limit** in the console to that size or lower
+(default 1024 KiB). The record format is in `docs/audit-export.md` of the rustdesk-api
 repository. The chart sets `POD_NAME` so each record names its api-server pod.
 
 ## Database
